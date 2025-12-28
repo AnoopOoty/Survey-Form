@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Survey Form</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent: #60a5fa;
+            --accent-hover: #3b82f6;
+            --border: #334155;
+            --success: #34d399;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: 50px;
+            padding: 8px 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .theme-toggle:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .slide.prev {
+            transform: translateX(-100%);
+        }
+
+        .welcome-slide {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+            color: white;
+            text-align: center;
+        }
+
+        .welcome-slide h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .welcome-slide p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+            max-width: 600px;
+        }
+
+        .form-slide {
+            background: var(--bg-primary);
+        }
+
+        .form-container {
+            background: var(--bg-secondary);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 25px -5px var(--shadow);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .form-container h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2rem;
+            color: var(--text-primary);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 16px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .question-group {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: var(--bg-primary);
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .question-group h3 {
+            margin-bottom: 15px;
+            color: var(--text-primary);
+        }
+
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .radio-option:hover {
+            background: var(--border);
+        }
+
+        .radio-option input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--accent);
+        }
+
+        .btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 2px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .thank-you-slide {
+            background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+            color: white;
+            text-align: center;
+        }
+
+        .thank-you-slide h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .summary-table {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            text-align: left;
+            max-width: 600px;
+        }
+
+        .summary-table h3 {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            font-weight: 600;
+            opacity: 0.9;
+        }
+
+        .summary-value {
+            font-weight: 400;
+        }
+
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: var(--accent);
+            transition: width 0.5s ease;
+            z-index: 1000;
+        }
+
+        @media (max-width: 768px) {
+            .slide {
+                padding: 20px;
+            }
+            
+            .welcome-slide h1 {
+                font-size: 2rem;
+            }
+            
+            .form-container {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-bar" id="progressBar"></div>
+    
+    <div class="theme-toggle" id="themeToggle">
+        <span>🌙</span>
+        <span>Dark Mode</span>
+    </div>
+
+    <div class="container">
+        <!-- Welcome Slide -->
+        <div class="slide welcome-slide active" id="slide0">
+            <h1>Welcome to Our Survey</h1>
+            <p>We'd love to hear your thoughts! This quick survey will take just a few minutes of your time and help us improve our services.</p>
+            <button class="btn" onclick="nextSlide()">
+                Acknowledge & Continue
+                <span>→</span>
+            </button>
+        </div>
+
+        <!-- Personal Information Slide -->
+        <div class="slide form-slide" id="slide1">
+            <div class="form-container">
+                <h2>Personal Information</h2>
+                <form id="personalForm">
+                    <div class="form-group">
+                        <label for="name">Full Name *</label>
+                        <input type="text" id="name" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email Address *</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Phone Number *</label>
+                        <input type="tel" id="phone" name="phone" required>
+                    </div>
+                    <button type="submit" class="btn">
+                        Continue
+                        <span>→</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Questions Slide -->
+        <div class="slide form-slide" id="slide2">
+            <div class="form-container">
+                <h2>Survey Questions</h2>
+                <form id="questionsForm">
+                    <div class="question-group">
+                        <h3>How satisfied are you with our service?</h3>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="satisfaction" value="Very Satisfied" required>
+                                <span>Very Satisfied</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="satisfaction" value="Satisfied" required>
+                                <span>Satisfied</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="satisfaction" value="Neutral" required>
+                                <span>Neutral</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="satisfaction" value="Dissatisfied" required>
+                                <span>Dissatisfied</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="satisfaction" value="Very Dissatisfied" required>
+                                <span>Very Dissatisfied</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="question-group">
+                        <h3>How likely are you to recommend us?</h3>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="recommendation" value="Very Likely" required>
+                                <span>Very Likely</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="recommendation" value="Likely" required>
+                                <span>Likely</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="recommendation" value="Unlikely" required>
+                                <span>Unlikely</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="recommendation" value="Very Unlikely" required>
+                                <span>Very Unlikely</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="usage">How often do you use our service?</label>
+                        <select id="usage" name="usage" required>
+                            <option value="">Select frequency</option>
+                            <option value="Daily">Daily</option>
+                            <option value="Weekly">Weekly</option>
+                            <option value="Monthly">Monthly</option>
+                            <option value="Rarely">Rarely</option>
+                            <option value="First Time">First Time</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn">
+                        Submit Survey
+                        <span>→</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Thank You Slide -->
+        <div class="slide thank-you-slide" id="slide3">
+            <h2>Thank You!</h2>
+            <p>Your response has been recorded successfully.</p>
+            
+            <div class="summary-table" id="summaryTable">
+                <h3>Survey Summary</h3>
+                <div id="summaryContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class SurveyForm {
+            constructor() {
+                this.currentSlide = 0;
+                this.totalSlides = 4;
+                this.formData = {};
+                this.submissionTime = null;
+                
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.updateProgress();
+                this.setupThemeToggle();
+            }
+
+            setupEventListeners() {
+                // Personal form submission
+                document.getElementById('personalForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handlePersonalForm();
+                });
+
+                // Questions form submission
+                document.getElementById('questionsForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleQuestionsForm();
+                });
+
+                // Theme toggle
+                document.getElementById('themeToggle').addEventListener('click', () => {
+                    this.toggleTheme();
+                });
+            }
+
+            setupThemeToggle() {
+                const themeToggle = document.getElementById('themeToggle');
+                const isDark = localStorage.getItem('theme') === 'dark';
+                
+                if (isDark) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    themeToggle.innerHTML = '<span>☀️</span><span>Light Mode</span>';
+                }
+            }
+
+            toggleTheme() {
+                const currentTheme = document.documentElement.getAttribute('data-theme');
+                const themeToggle = document.getElementById('themeToggle');
+                
+                if (currentTheme === 'dark') {
+                    document.documentElement.removeAttribute('data-theme');
+                    localStorage.setItem('theme', 'light');
+                    themeToggle.innerHTML = '<span>🌙</span><span>Dark Mode</span>';
+                } else {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    localStorage.setItem('theme', 'dark');
+                    themeToggle.innerHTML = '<span>☀️</span><span>Light Mode</span>';
+                }
+            }
+
+            nextSlide() {
+                if (this.currentSlide < this.totalSlides - 1) {
+                    const currentSlideEl = document.getElementById(`slide${this.currentSlide}`);
+                    const nextSlideEl = document.getElementById(`slide${this.currentSlide + 1}`);
+
+                    currentSlideEl.classList.remove('active');
+                    currentSlideEl.classList.add('prev');
+                    
+                    nextSlideEl.classList.add('active');
+                    
+                    this.currentSlide++;
+                    this.updateProgress();
+                }
+            }
+
+            updateProgress() {
+                const progress = (this.currentSlide / (this.totalSlides - 1)) * 100;
+                document.getElementById('progressBar').style.width = `${progress}%`;
+            }
+
+            handlePersonalForm() {
+                const form = document.getElementById('personalForm');
+                const formData = new FormData(form);
+                
+                // Validate form
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return;
+                }
+
+                // Store personal data
+                this.formData.name = formData.get('name');
+                this.formData.email = formData.get('email');
+                this.formData.phone = formData.get('phone');
+
+                this.nextSlide();
+            }
+
+            handleQuestionsForm() {
+                const form = document.getElementById('questionsForm');
+                const formData = new FormData(form);
+                
+                // Validate form
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return;
+                }
+
+                // Store questions data
+                this.formData.satisfaction = formData.get('satisfaction');
+                this.formData.recommendation = formData.get('recommendation');
+                this.formData.usage = formData.get('usage');
+                this.submissionTime = new Date();
+
+                this.generateSummary();
+                this.nextSlide();
+            }
+
+            generateSummary() {
+                const summaryContent = document.getElementById('summaryContent');
+                const formatTime = this.submissionTime.toLocaleString('en-US', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+
+                const summaryData = [
+                    { label: 'Name', value: this.formData.name },
+                    { label: 'Email', value: this.formData.email },
+                    { label: 'Phone', value: this.formData.phone },
+                    { label: 'Satisfaction Level', value: this.formData.satisfaction },
+                    { label: 'Recommendation', value: this.formData.recommendation },
+                    { label: 'Usage Frequency', value: this.formData.usage },
+                    { label: 'Submitted On', value: formatTime }
+                ];
+
+                summaryContent.innerHTML = summaryData.map(item => `
+                    <div class="summary-row">
+                        <span class="summary-label">${item.label}:</span>
+                        <span class="summary-value">${item.value}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Initialize the survey form
+        const surveyForm = new SurveyForm();
+
+        // Global function for welcome slide button
+        function nextSlide() {
+            surveyForm.nextSlide();
+        }
+    </script>
+</body>
+</html>
